@@ -1,0 +1,28 @@
+{
+  "name": "food-safety-blockchain-recall",
+  "version": "1.0.0",
+  "description": "Food Safety Tracking and Fast Recall System Using Blockchain (Term Project Phase 2)",
+  "main": "server/index.js",
+  "scripts": {
+    "compile": "node scripts/compile.js",
+    "test": "node tests/contract.test.js",
+    "simulate": "node scripts/simulate.js",
+    "start": "node server/index.js"
+  },
+  "keywords": [
+    "blockchain",
+    "food-safety",
+    "supply-chain",
+    "solidity",
+    "smart-contract",
+    "recall"
+  ],
+  "author": "Sahil Rasool, Farhan Farooq, Abdul Rafey, Muhammad Omar",
+  "license": "MIT",
+  "dependencies": {
+    "ethers": "^6.13.4",
+    "express": "^4.21.1",
+    "ganache": "^7.9.2",
+    "solc": "^0.8.28"
+  }
+}
