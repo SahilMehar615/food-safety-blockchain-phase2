@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Food Safety Tracking & Fast Recall System | Blockchain</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🛡️</div>
+        <div>
+          <h1>Food Safety &amp; Fast Recall System</h1>
+          <p class="subtitle">4-Stage Blockchain Supply Chain &bull; Smart Contract Instant Recall</p>
+        </div>
+      </div>
+      <div class="chain-pill" id="chainPill">
+        <span class="dot"></span>
+        <span id="chainStatusText">Connecting to Local EVM...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPI Summary Bar -->
+    <section class="kpi-grid" aria-label="Blockchain Metrics">
+      <div class="kpi-card">
+        <span class="kpi-label">Total Tracked Batches</span>
+        <strong class="kpi-value" id="kpiTotal">—</strong>
+      </div>
+      <div class="kpi-card kpi-safe">
+        <span class="kpi-label">Safe for Sale</span>
+        <strong class="kpi-value" id="kpiSafe">—</strong>
+      </div>
+      <div class="kpi-card kpi-recalled">
+        <span class="kpi-label">Recalled Batches</span>
+        <strong class="kpi-value" id="kpiRecalled">—</strong>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Current Block Height</span>
+        <strong class="kpi-value" id="kpiBlock">—</strong>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="verify" id="tabBtnVerify">
+        🔍 Consumer &amp; Cashier Verification
+      </button>
+      <button class="tab-btn" data-tab="portal" id="tabBtnPortal">
+        🏭 Supply Chain &amp; Inspector Portal
+      </button>
+    </nav>
+
+    <!-- TAB 1: Consumer / Cashier Verification -->
+    <section id="tab-verify" class="tab-panel active">
+      <div class="card">
+        <h2>Check Food Batch Safety</h2>
+        <p class="muted">
+          Enter or select a Batch ID (simulating barcode / QR scan at checkout) to verify real-time safety status and full farm-to-store provenance from the blockchain.
+        </p>
+        <form id="verifyForm" class="search-row">
+          <input
+            type="text"
+            id="verifyInput"
+            placeholder="Enter Batch ID (e.g., BATCH-ORG-101 or BATCH-YOGURT-201A)"
+            required
+          />
+          <button type="submit" class="btn btn-primary" id="verifySubmitBtn">Verify on Blockchain</button>
+        </form>
+        <div class="quick-chips" id="quickChips">
+          <span class="muted">Quick select:</span>
+        </div>
+      </div>
+
+      <div id="verifyResult" class="hidden"></div>
+    </section>
+
+    <!-- TAB 2: Supply Chain & Inspector Portal -->
+    <section id="tab-portal" class="tab-panel">
+      <div class="portal-grid">
+        <!-- Left: Create New Batch at Farm -->
+        <div class="card">
+          <h2>Register New Batch (Stage 0: Farm)</h2>
+          <p class="muted">Record harvest origin and initial cold-chain sensor telemetry on-chain.</p>
+          <form id="createBatchForm" class="stack-form">
+            <div class="form-row">
+              <label>
+                Batch ID *
+                <input type="text" id="newBatchId" placeholder="e.g. BATCH-TOMATO-401" required />
+              </label>
+              <label>
+                Product Name *
+                <input type="text" id="newProductName" placeholder="e.g. Roma Tomatoes (10kg)" required />
+              </label>
+            </div>
+            <div class="form-row">
+              <label>
+                Farm Location *
+                <input type="text" id="newFarmLocation" placeholder="e.g. Multan Valley Farm" required />
+              </label>
+              <label>
+                Harvest Date *
+                <input type="date" id="newHarvestDate" required />
+              </label>
+            </div>
+            <div class="form-row">
+              <label>
+                Farm Handler *
+                <input type="text" id="newHandlerName" placeholder="e.g. Indus Agri Growers" required />
+              </label>
+              <label>
+                Simulated Temp (°C) *
+                <input type="number" step="0.1" id="newTempC" value="3.8" required />
+              </label>
+            </div>
+            <label>
+              Parent Batch ID (optional — links derived goods for cascade recall)
+              <input type="text" id="newParentBatchId" placeholder="e.g. BATCH-DAIRY-200" />
+            </label>
+            <label>
+              Sensor / Quality Notes
+              <input type="text" id="newNotes" placeholder="Harvested &amp; pre-cooled within 30 mins" />
+            </label>
+            <button type="submit" class="btn btn-primary">Record Farm Batch on Blockchain</button>
+          </form>
+        </div>
+
+        <!-- Right: Smart Contract & Role Wallets -->
+        <div class="card">
+          <h2>Smart Contract &amp; Supply Chain Wallets</h2>
+          <p class="muted">
+            Each stage is signed by an authorized participant wallet on the Ethereum EVM, preventing tampering by any single party.
+          </p>
+          <div class="contract-box">
+            <div><span class="label">Contract:</span> <code id="contractAddr">—</code></div>
+            <div><span class="label">Network:</span> <span id="networkName">—</span></div>
+          </div>
+          <ul class="wallet-list" id="walletList"></ul>
+        </div>
+      </div>
+
+      <!-- Batch Management Ledger -->
+      <div class="card">
+        <div class="card-header-row">
+          <div>
+            <h2>Active Supply Chain Batches</h2>
+            <p class="muted">Advance batches along Farm &rarr; Factory &rarr; Delivery Truck &rarr; Store, or trigger an instant inspector recall.</p>
+          </div>
+          <button class="btn btn-secondary" id="refreshBatchesBtn">Refresh Ledger</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Batch ID</th>
+                <th>Product</th>
+                <th>Current Stage</th>
+                <th>Latest Temp</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="batchesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </main>
+
+  <!-- Modal: Advance Stage -->
+  <div id="advanceModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="advanceModalTitle">Advance Supply Chain Stage</h3>
+        <button class="icon-close" data-close="advanceModal">&times;</button>
+      </div>
+      <form id="advanceForm" class="stack-form">
+        <input type="hidden" id="advBatchId" />
+        <input type="hidden" id="advNextStage" />
+        <label>
+          Next Stage
+          <input type="text" id="advNextStageLabel" disabled />
+        </label>
+        <label>
+          Facility / Vehicle Location *
+          <input type="text" id="advLocation" required />
+        </label>
+        <label>
+          Handler / Organization *
+          <input type="text" id="advHandler" required />
+        </label>
+        <label>
+          Simulated Sensor Temperature (°C) *
+          <input type="number" step="0.1" id="advTempC" required />
+        </label>
+        <label>
+          Inspection / Transit Notes
+          <input type="text" id="advNotes" />
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close="advanceModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Confirm Stage on Blockchain</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Trigger Instant Recall -->
+  <div id="recallModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-danger">
+      <div class="modal-header">
+        <h3>⚠️ Trigger Instant Smart Contract Recall</h3>
+        <button class="icon-close" data-close="recallModal">&times;</button>
+      </div>
+      <form id="recallForm" class="stack-form">
+        <input type="hidden" id="recBatchId" />
+        <p class="recall-warning" id="recallWarningText"></p>
+        <label>
+          Contamination / Recall Reason *
+          <input
+            type="text"
+            id="recReason"
+            placeholder="e.g. Salmonella contamination detected in lab test"
+            required
+          />
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close="recallModal">Cancel</button>
+          <button type="submit" class="btn btn-danger" id="confirmRecallBtn">Execute Instant Recall</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      Food Safety Tracking and Fast Recall System Using Blockchain &bull; Group Members: Sahil Rasool, Farhan Farooq, Abdul Rafey, Muhammad Omar (Section D1)
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
